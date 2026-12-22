@@ -1,0 +1,7 @@
+# General social platforms use Hong Kong exit.
+include:twitter
+  include:instagram
+  include:facebook
+  include:discord
+  include:telegram
+  

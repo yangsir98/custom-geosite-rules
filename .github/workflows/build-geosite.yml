@@ -1,0 +1,90 @@
+name: Build custom geosite
+
+on:
+  schedule:
+    - cron: "20 20 * * *" # 04:20 Asia/Taipei / Asia/Shanghai next day
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "custom-data/**"
+      - ".github/workflows/build-geosite.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: custom-geosite-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this rules repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: source
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Fetch upstream domain-list-community
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/v2fly/domain-list-community.git "$RUNNER_TEMP/domain-list-community"
+
+      - name: Merge reviewed custom categories
+        shell: bash
+        run: |
+          set -euo pipefail
+          DLC="$RUNNER_TEMP/domain-list-community"
+          found=0
+          for f in "$GITHUB_WORKSPACE"/source/custom-data/custom-*; do
+            test -f "$f" || continue
+            found=1
+            name="$(basename "$f")"
+            test ! -e "$DLC/data/$name" || { echo "Custom category collides with upstream: $name"; exit 1; }
+            cp "$f" "$DLC/data/$name"
+          done
+          test "$found" = 1 || { echo "No custom data files found"; exit 1; }
+          for name in youtube twitter instagram facebook discord telegram openai anthropic kraken okx bybit tiktok; do
+            test -s "$DLC/data/$name" || { echo "Required upstream category missing: $name"; exit 1; }
+          done
+
+      - name: Build DAT
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/domain-list-community"
+          go mod download
+          go run . --datapath="$RUNNER_TEMP/domain-list-community/data"
+          test -s dlc.dat || { echo "Expected dlc.dat was not generated"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/publish"
+          cp dlc.dat "$RUNNER_TEMP/publish/custom-geosite.dat"
+          test "$(stat -c %s "$RUNNER_TEMP/publish/custom-geosite.dat")" -ge 100000
+          test "$(stat -c %s "$RUNNER_TEMP/publish/custom-geosite.dat")" -le 50000000
+          cd "$RUNNER_TEMP/publish"
+          sha256sum custom-geosite.dat > custom-geosite.dat.sha256sum
+          sha256sum --check custom-geosite.dat.sha256sum
+
+      - name: Publish rules branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PUB="$RUNNER_TEMP/publish"
+          cd "$PUB"
+          git init -b rules
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add custom-geosite.dat custom-geosite.dat.sha256sum
+          git commit -m "Build custom geosite $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
+          git push --force origin rules

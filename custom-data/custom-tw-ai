@@ -1,0 +1,11 @@
+# AI services use Taiwan exit.
+include:openai
+  include:anthropic
+  # Gemini / AI Studio; do not include all Google domains.
+  domain:gemini.google.com
+  domain:aistudio.google.com
+  domain:generativelanguage.googleapis.com
+  domain:ai.google.dev
+  domain:makersuite.google.com
+  domain:perplexity.ai
+  

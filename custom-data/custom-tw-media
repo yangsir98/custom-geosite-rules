@@ -1,8 +1,7 @@
 # Taiwan media and video platforms; supplement after inspecting actual app domains.
 domain:linetv.tw
-  domain:myvideo.net.tw
-  domain:video.friday.tw
-  domain:4gtv.tv
-  domain:catchplay.com
-  domain:hamivideo.hinet.net
-  
+domain:myvideo.net.tw
+domain:video.friday.tw
+domain:4gtv.tv
+domain:catchplay.com
+domain:hamivideo.hinet.net

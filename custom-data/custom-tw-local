@@ -1,14 +1,13 @@
 # Taiwan local communities, ecommerce and news.
 domain:dcard.tw
-  domain:ptt.cc
-  domain:shopee.tw
-  domain:momoshop.com.tw
-  domain:pchome.com.tw
-  domain:ruten.com.tw
-  domain:books.com.tw
-  domain:udn.com
-  domain:ettoday.net
-  domain:tvbs.com.tw
-  domain:setn.com
-  domain:cna.com.tw
-  
+domain:ptt.cc
+domain:shopee.tw
+domain:momoshop.com.tw
+domain:pchome.com.tw
+domain:ruten.com.tw
+domain:books.com.tw
+domain:udn.com
+domain:ettoday.net
+domain:tvbs.com.tw
+domain:setn.com
+domain:cna.com.tw

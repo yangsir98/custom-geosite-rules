@@ -1,19 +1,18 @@
 # Upstream categories checked against v2fly/domain-list-community.
 include:kraken
-  include:okx
-  include:bybit
-  # Binance.com only; avoid importing the entire binance list, which may include binance.us.
-  domain:binance.com
-  domain:binanceapi.com
-  domain:bnbstatic.com
-  domain:bscdnweb.com
-  # Other explicitly maintained exchange domains.
-  domain:coinbase.com
-  domain:gate.com
-  domain:gate.io
-  domain:bitget.com
-  domain:kucoin.com
-  domain:mexc.com
-  domain:htx.com
-  domain:crypto.com
-  
+include:okx
+include:bybit
+# Binance.com only; avoid importing the entire binance list, which may include binance.us.
+domain:binance.com
+domain:binanceapi.com
+domain:bnbstatic.com
+domain:bscdnweb.com
+# Other explicitly maintained exchange domains.
+domain:coinbase.com
+domain:gate.com
+domain:gate.io
+domain:bitget.com
+domain:kucoin.com
+domain:mexc.com
+domain:htx.com
+domain:crypto.com

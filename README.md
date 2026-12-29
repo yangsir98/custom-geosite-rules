@@ -9,6 +9,8 @@ Sources:
 Build output on the `rules` branch:
 - `custom-geosite.dat`
 - `custom-geosite.dat.sha256sum`
+- `custom-tw-ai.txt`, `custom-tw-crypto.txt`, `custom-tw-local.txt`,
+  `custom-tw-media.txt`, `custom-tw-shortvideo.txt`, `custom-tw-all.txt`
 
 The workflow pulls upstream domain-list-community daily, merges the custom categories, builds the DAT on GitHub-hosted runners, and publishes the result to the `rules` branch.
 

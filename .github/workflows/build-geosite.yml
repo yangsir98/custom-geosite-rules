@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "custom-data/**"
+      - "scripts/**"
       - ".github/workflows/build-geosite.yml"
 
 permissions:
@@ -38,6 +39,23 @@ jobs:
           set -euo pipefail
           git clone --depth 1 https://github.com/v2fly/domain-list-community.git "$RUNNER_TEMP/domain-list-community"
 
+      - name: Expand custom-tw categories for Caddy consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/source/scripts/expand-tw.py" \
+            --upstream-data "$RUNNER_TEMP/domain-list-community/data" \
+            --custom-data "$GITHUB_WORKSPACE/source/custom-data" \
+            --out "$RUNNER_TEMP/txt"
+          for name in custom-tw-ai custom-tw-crypto custom-tw-local \
+                      custom-tw-media custom-tw-shortvideo custom-tw-all; do
+            test -s "$RUNNER_TEMP/txt/$name.txt" || { echo "Missing or empty $name.txt"; exit 1; }
+          done
+          if grep -E '^(regexp|\^)' "$RUNNER_TEMP"/txt/custom-tw-*.txt; then
+            echo "Flat lists must not contain regexp lines"
+            exit 1
+          fi
+
       - name: Merge reviewed custom categories
         shell: bash
         run: |
@@ -52,7 +70,7 @@ jobs:
             cp "$f" "$DLC/data/$name"
           done
           test "$found" = 1 || { echo "No custom data files found"; exit 1; }
-          for name in youtube twitter instagram facebook discord telegram openai anthropic kraken okx bybit tiktok; do
+          for name in openai anthropic kraken okx bybit tiktok; do
             test -s "$DLC/data/$name" || { echo "Required upstream category missing: $name"; exit 1; }
           done
 
@@ -80,11 +98,12 @@ jobs:
         run: |
           set -euo pipefail
           PUB="$RUNNER_TEMP/publish"
+          cp "$RUNNER_TEMP"/txt/custom-tw-*.txt "$PUB"/
           cd "$PUB"
           git init -b rules
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add custom-geosite.dat custom-geosite.dat.sha256sum
+          git add custom-geosite.dat custom-geosite.dat.sha256sum custom-tw-*.txt
           git commit -m "Build custom geosite $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
           git push --force origin rules

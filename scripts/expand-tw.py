@@ -2,7 +2,9 @@
 """Expand the five custom-tw-* geosite categories into flat Caddy host lists.
 
 Contract (see README, "naiveproxy / Caddy 消费契约"):
-- bare / domain: entries -> "<domain>" and "*.<domain>"
+- bare / domain: entries -> "<domain>", "*.<domain>", "*.*.<domain>"
+  and "*.*.*.<domain>" (Caddy host wildcards match exactly one label,
+  so deeper hosts such as ios.chat.openai.com need the extra levels)
 - full: entries -> "<domain>" only
 - include: entries are expanded recursively from the upstream
   v2fly/domain-list-community data directory; @attributes are stripped
@@ -44,6 +46,13 @@ CATEGORY_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 def fail(message):
     print(f"expand-tw: error: {message}", file=sys.stderr)
     raise SystemExit(1)
+
+
+def add_domain(out_lines, host):
+    out_lines.add(host)
+    out_lines.add("*." + host)
+    out_lines.add("*.*." + host)
+    out_lines.add("*.*.*." + host)
 
 
 def check_hostname(value, where):
@@ -88,16 +97,14 @@ def expand_file(path, upstream_data, out_lines, visited, stack):
             out_lines.add(check_hostname(entry[len("full:"):], where))
         elif entry.startswith("domain:"):
             host = check_hostname(entry[len("domain:"):], where)
-            out_lines.add(host)
-            out_lines.add("*." + host)
+            add_domain(out_lines, host)
         elif entry.startswith("regexp:"):
             normalized = entry.replace("\\\\", "\\")
             replacement = REGEXP_REPLACEMENTS.get(normalized)
             if replacement is None:
                 fail(f"{where}: unmapped regexp entry {entry!r}; "
                      "add a reviewed domain:/full: approximation instead")
-            out_lines.add(replacement)
-            out_lines.add("*." + replacement)
+            add_domain(out_lines, replacement)
         elif entry.startswith("keyword:"):
             fail(f"{where}: keyword entry {entry!r} cannot be expressed "
                  "as a Caddy host matcher")
@@ -105,8 +112,7 @@ def expand_file(path, upstream_data, out_lines, visited, stack):
             fail(f"{where}: unknown entry type {entry!r}")
         else:
             host = check_hostname(entry, where)
-            out_lines.add(host)
-            out_lines.add("*." + host)
+            add_domain(out_lines, host)
     stack.pop()
 
 

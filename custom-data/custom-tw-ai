@@ -8,3 +8,6 @@ domain:generativelanguage.googleapis.com
 domain:ai.google.dev
 domain:makersuite.google.com
 domain:perplexity.ai
+# Approximates the upstream openai regexp for ChatGPT async WebPubSub
+# hosts; domain: covers all subdomains for geosite and Caddy consumers.
+domain:webpubsub.azure.com

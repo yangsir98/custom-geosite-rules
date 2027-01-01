@@ -11,3 +11,6 @@ domain:ettoday.net
 domain:tvbs.com.tw
 domain:setn.com
 domain:cna.com.tw
+# Singapore Zaobao; Hong Kong exit hits a redirect loop, route via Taiwan.
+domain:zaobao.com.sg
+domain:zaobao.com
